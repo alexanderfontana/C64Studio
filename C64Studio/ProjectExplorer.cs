@@ -384,7 +384,13 @@ namespace C64Studio
 
     void RemoveAndDeleteElement( ProjectElement Element )
     {
+      // iterate over a copy - the recursion removes the child nodes from this collection
+      List<TreeNode> childNodes = new List<TreeNode>();
       foreach ( TreeNode childNode in Element.Node.Nodes )
+      {
+        childNodes.Add( childNode );
+      }
+      foreach ( TreeNode childNode in childNodes )
       {
         ProjectElement childElement = ElementFromNode( childNode );
         RemoveAndDeleteElement( childElement );
@@ -411,7 +417,13 @@ namespace C64Studio
 
     void RemoveElement( ProjectElement Element )
     {
+      // iterate over a copy - the recursion removes the child nodes from this collection
+      List<TreeNode> childNodes = new List<TreeNode>();
       foreach ( TreeNode childNode in Element.Node.Nodes )
+      {
+        childNodes.Add( childNode );
+      }
+      foreach ( TreeNode childNode in childNodes )
       {
         ProjectElement childElement = ElementFromNode( childNode );
         RemoveElement( childElement );
