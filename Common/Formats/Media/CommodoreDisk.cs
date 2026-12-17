@@ -481,8 +481,23 @@ namespace RetroDevStudio.Formats
 
       bool endFound = false;
 
+      HashSet<long> visitedDirSectors = new HashSet<long>();
+
       while ( !endFound )
       {
+        if ( !IsValidTrackSector( curLoc.Track, curLoc.Sector ) )
+        {
+          _LastError = "Invalid directory track or sector in directory chain";
+          return false;
+        }
+
+        long  dirSectorKey = ( (long)curLoc.Track << 32 ) | (long)curLoc.Sector;
+        if ( !visitedDirSectors.Add( dirSectorKey ) )
+        {
+          _LastError = "Cycle in directory chain";
+          return false;
+        }
+
         Sector sec = Tracks[curLoc.Track - 1].Sectors[curLoc.Sector];
 
         for ( int i = 0; i < 8; ++i )
@@ -575,9 +590,23 @@ namespace RetroDevStudio.Formats
       GR.Memory.ByteBuffer result = new GR.Memory.ByteBuffer();
 
       bool endFound = false;
+      HashSet<long> visitedFileSectors = new HashSet<long>();
 
       while ( !endFound )
       {
+        if ( !IsValidTrackSector( fileLocation.Track, fileLocation.Sector ) )
+        {
+          _LastError = "Invalid track or sector in file chain";
+          return null;
+        }
+
+        long  fileSectorKey = ( (long)fileLocation.Track << 32 ) | (long)fileLocation.Sector;
+        if ( !visitedFileSectors.Add( fileSectorKey ) )
+        {
+          _LastError = "Cycle in file chain";
+          return null;
+        }
+
         Sector  sec       = Tracks[fileLocation.Track - 1].Sectors[fileLocation.Sector];
         fileLocation = sec.NextLocation;
         if ( fileLocation == null )
@@ -1256,8 +1285,23 @@ namespace RetroDevStudio.Formats
       int curSector = SECTOR_DIRECTORY;
       bool endFound = false;
 
+      HashSet<long> visitedDirSectors = new HashSet<long>();
+
       while ( !endFound )
       {
+        if ( !IsValidTrackSector( curTrack, curSector ) )
+        {
+          errors.Add( "Invalid directory track or sector in directory chain" );
+          return errors;
+        }
+
+        long  dirSectorKey = ( (long)curTrack << 32 ) | (long)curSector;
+        if ( !visitedDirSectors.Add( dirSectorKey ) )
+        {
+          errors.Add( "Cycle in directory chain" );
+          return errors;
+        }
+
         Sector sec = Tracks[curTrack - 1].Sectors[curSector];
 
         for ( int i = 0; i < 8; ++i )
@@ -1428,6 +1472,19 @@ namespace RetroDevStudio.Formats
 
 
 
+    private bool IsValidTrackSector( int Track, int Sector )
+    {
+      if ( ( Track < 1 )
+      ||   ( Track > Tracks.Count ) )
+      {
+        return false;
+      }
+      return ( Sector >= 0 )
+          && ( Sector < Tracks[Track - 1].Sectors.Count );
+    }
+
+
+
     public override List<RetroDevStudio.Types.FileInfo> Files()
     {
       _LastError = "";
@@ -1439,13 +1496,29 @@ namespace RetroDevStudio.Formats
       bool  endFound = false;
       int   dirEntryIndex = 0;
 
-      if ( Tracks.Count < curTrack - 1 )
+      if ( !IsValidTrackSector( curTrack, curSector ) )
       {
+        _LastError = "Invalid directory track or sector";
         return files;
       }
 
+      HashSet<long> visitedDirSectors = new HashSet<long>();
+
       while ( !endFound )
       {
+        if ( !IsValidTrackSector( curTrack, curSector ) )
+        {
+          _LastError = "Invalid directory track or sector in directory chain";
+          return files;
+        }
+
+        long  dirSectorKey = ( (long)curTrack << 32 ) | (long)curSector;
+        if ( !visitedDirSectors.Add( dirSectorKey ) )
+        {
+          _LastError = "Cycle in directory chain";
+          return files;
+        }
+
         Sector sec = Tracks[curTrack - 1].Sectors[curSector];
 
         for ( int i = 0; i < 8; ++i )
