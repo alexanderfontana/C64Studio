@@ -30,7 +30,15 @@ namespace RetroDevStudio.Controls
       importedData = null;
 
       importedData = new GR.Memory.ByteBuffer( binaryText );
-      return importedData != null;
+      // AppendHex bricht bei leerer oder ungerader Stellenzahl ab, ohne Daten zu uebernehmen
+      if ( importedData.Length == 0 )
+      {
+        importedData = null;
+        MessageBox.Show( "The hex data must contain a non-zero, even number of hex digits.",
+                         "Import failed", MessageBoxButtons.OK, MessageBoxIcon.Warning );
+        return false;
+      }
+      return true;
     }
 
 

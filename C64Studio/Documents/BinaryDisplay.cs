@@ -493,6 +493,12 @@ namespace RetroDevStudio.Documents
         //DocumentInfo.UndoManager.StartUndoGroup();
         //DocumentInfo.UndoManager.AddUndoTask( undo1, false );
         //DocumentInfo.UndoManager.AddUndoTask( undo2, false );
+        if ( ( data == null )
+        ||   ( data.Length == 0 ) )
+        {
+          // ein leeres Import-Ergebnis darf den bestehenden Dokumentinhalt nicht ersetzen
+          return;
+        }
         SetHexData( data );
         SetModified();
       }
